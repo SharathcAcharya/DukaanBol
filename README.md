@@ -68,16 +68,7 @@ Shopkeepers can inspect and manage orders completely hands-free:
   - *"Sorry, I couldn't understand the quantity. Could you please repeat it?"*
 - **Manual Keyboard Fallback**: Accessible modal with quick one-click chips for popular items (Rice, Sugar, Milk, Dal, Atta, Oil) if microphone is unavailable or blocked.
 
-### ✨ 5. Optional Google Gemini API Integration
-DukaanBol features an optional server-side integration with **Google Gemini (`@google/genai` SDK)** using the fast and cost-effective **`gemini-2.5-flash`** model:
-- **Server-Side Security**: `GEMINI_API_KEY` is kept strictly on the Next.js server (`/api/gemini/parse-order`) and never exposed to the client browser.
-- **Enhanced Code-Switching**: Provides advanced multilingual NLU across complex mixed Kannada-English (Kanglish), Hindi-English (Hinglish), and regional dialects.
-- **Strict Structured JSON Schema**: Responses are constrained to a rigid JSON schema (`Type.OBJECT`) and validated server-side.
-- **Zero Hallucination / Price Safety**: Gemini never invents prices or product catalogs. Items are matched against the local Kirana catalog and custom prices.
-- **Graceful Fallback Guarantee**: If `GEMINI_API_KEY` is not set, times out, or fails, DukaanBol automatically and seamlessly falls back to its deterministic local parser without losing the transcript.
-- **Explicit Shopkeeper Confirmation**: Gemini NEVER directly creates, modifies, or completes an order. The parsed result is displayed to the shopkeeper for explicit review before saving.
-
-### 📋 6. Kirana Order Book & WhatsApp Slip Generator
+### 📋 5. Kirana Order Book & WhatsApp Slip Generator
 - **Persistent Storage**: Saved persistently in browser `LocalStorage` (retains orders across page refreshes and browser restarts).
 - **Status Workflows**: Categorized into **Pending** (packing/pickup required) and **Completed** (delivered/paid).
 - **1-Click WhatsApp Slip**: Generates a clean, formatted text bill that can be copied directly to WhatsApp for customers or delivery boys.

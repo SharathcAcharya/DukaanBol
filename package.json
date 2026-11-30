@@ -7,10 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsc lib/voiceParser.ts lib/voiceParserService.ts --outDir .test-dist --module commonjs --target es2022 --skipLibCheck && node test/run-all-tests.mjs"
+    "test": "tsc lib/voiceParser.ts --outDir .test-dist --module commonjs --target es2022 --skipLibCheck && node test/run-all-tests.mjs"
   },
   "dependencies": {
-    "@google/genai": "^3.6.1",
     "canvas-confetti": "^1.9.4",
     "lucide-react": "^1.84.0",
     "next": "16.4.6",

@@ -4,7 +4,6 @@ import React, { useState, useMemo } from 'react';
 import { AppLanguage, VoiceParseResult } from '../lib/types';
 import { LANGUAGE_CONFIGS } from '../lib/languageConfig';
 import { parseVoiceInput } from '../lib/voiceParser';
-import { parseVoiceInputHybrid } from '../lib/voiceParserService';
 import {
   Mic,
   MicOff,
@@ -16,7 +15,6 @@ import {
   ArrowRight,
   Sparkles,
   Info,
-  Loader2,
 } from 'lucide-react';
 import { DemoPresetDrawer } from './DemoPresetDrawer';
 
@@ -33,7 +31,7 @@ interface VoiceOrderViewProps {
   onStopListening: () => void;
   onResetTranscript: () => void;
   onTranscriptChange: (text: string) => void;
-  onConfirmOrderSetup: (result: VoiceParseResult, isAiEnhanced?: boolean) => void;
+  onConfirmOrderSetup: (result: VoiceParseResult) => void;
   onExecuteCommand: (result: VoiceParseResult) => void;
   onSpeak: (text: string, lang?: AppLanguage) => void;
   onSelectPreset: (text: string, lang: AppLanguage) => void;
@@ -61,7 +59,6 @@ export const VoiceOrderView: React.FC<VoiceOrderViewProps> = ({
 }) => {
   const [isEditingTranscript, setIsEditingTranscript] = useState<boolean>(false);
   const [editText, setEditText] = useState<string>('');
-  const [isParsingAi, setIsParsingAi] = useState<boolean>(false);
 
   const langConfig = LANGUAGE_CONFIGS[currentLanguage] || LANGUAGE_CONFIGS.en;
   const activeTranscript = transcript || interimTranscript;
@@ -81,32 +78,16 @@ export const VoiceOrderView: React.FC<VoiceOrderViewProps> = ({
     }
   };
 
-  const handleProcessOrder = async () => {
+  const handleProcessOrder = () => {
     onStopListening();
     const textToProcess = isEditingTranscript ? editText : activeTranscript;
     if (!textToProcess.trim()) return;
 
-    setIsParsingAi(true);
-
-    try {
-      // Use hybrid parser (Gemini API with instant local fallback)
-      const { result, isAiEnhanced } = await parseVoiceInputHybrid(textToProcess, currentLanguage);
-
-      if (result.intent !== 'create_order') {
-        onExecuteCommand(result);
-      } else {
-        onConfirmOrderSetup(result, isAiEnhanced);
-      }
-    } catch (err) {
-      console.warn('Hybrid parsing failed, using direct local parser:', err);
-      const localResult = parseVoiceInput(textToProcess, currentLanguage);
-      if (localResult.intent !== 'create_order') {
-        onExecuteCommand(localResult);
-      } else {
-        onConfirmOrderSetup(localResult, false);
-      }
-    } finally {
-      setIsParsingAi(false);
+    const result = parseVoiceInput(textToProcess, currentLanguage);
+    if (result.intent !== 'create_order') {
+      onExecuteCommand(result);
+    } else {
+      onConfirmOrderSetup(result);
     }
   };
 
@@ -131,10 +112,6 @@ export const VoiceOrderView: React.FC<VoiceOrderViewProps> = ({
               <span>🎙️</span>
               <span>Voice Order Studio</span>
             </h2>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1">
-              <Sparkles className="w-2.5 h-2.5" />
-              <span>Gemini AI Ready</span>
-            </span>
           </div>
           <p className="text-xs sm:text-sm text-stone-500 font-medium">
             Tap the microphone and speak naturally. DukaanBol will extract customer, items, and quantities.
@@ -389,21 +366,11 @@ export const VoiceOrderView: React.FC<VoiceOrderViewProps> = ({
           <div className="mt-5 flex items-center justify-center gap-3">
             <button
               onClick={handleProcessOrder}
-              disabled={isParsingAi}
-              className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-75 active:scale-95 text-white font-extrabold px-6 py-3.5 rounded-2xl shadow-lg shadow-emerald-600/20 flex items-center gap-2 text-sm sm:text-base transition-all group"
+              className="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold px-6 py-3.5 rounded-2xl shadow-lg shadow-emerald-600/20 flex items-center gap-2 text-sm sm:text-base transition-all group"
             >
-              {isParsingAi ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  <span>Parsing with Gemini AI...</span>
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 className="w-5 h-5" />
-                  <span>Review & Confirm Order</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </>
-              )}
+              <CheckCircle2 className="w-5 h-5" />
+              <span>Review & Confirm Order</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </button>
           </div>
         )}

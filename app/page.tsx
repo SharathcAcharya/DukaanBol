@@ -26,7 +26,6 @@ import { useStoredLanguage } from '../lib/hydrationHooks';
 import { Order, AppLanguage, VoiceParseResult, OrderItem } from '../lib/types';
 import { LANGUAGE_CONFIGS } from '../lib/languageConfig';
 import { parseVoiceInput } from '../lib/voiceParser';
-import { parseVoiceInputHybrid } from '../lib/voiceParserService';
 import { CheckCircle2, X } from 'lucide-react';
 
 export default function DukaanBolApp() {
@@ -41,9 +40,6 @@ export default function DukaanBolApp() {
 
   // Track whether the current transcript originated from a simulated demo preset or live speech
   const [isDemoInput, setIsDemoInput] = useState<boolean>(false);
-
-  // Track whether the current order was structured via Gemini AI or local parser
-  const [isAiEnhanced, setIsAiEnhanced] = useState<boolean>(false);
 
   // Modals state
   const [confirmingParseResult, setConfirmingParseResult] = useState<VoiceParseResult | null>(null);
@@ -94,30 +90,17 @@ export default function DukaanBolApp() {
   };
 
   // Demo preset selector for judges
-  const handleSelectPreset = async (text: string, lang: AppLanguage) => {
+  const handleSelectPreset = (text: string, lang: AppLanguage) => {
     setIsDemoInput(true);
     handleLanguageChange(lang);
     setTranscriptManual(text);
     setActiveView('voice');
 
-    // Run hybrid parser (Gemini if key is active, instant local fallback otherwise)
-    try {
-      const { result, isAiEnhanced: isAi } = await parseVoiceInputHybrid(text, lang);
-      setIsAiEnhanced(isAi);
-
-      if (result.intent !== 'create_order') {
-        handleExecuteCommand(result);
-      } else {
-        setConfirmingParseResult(result);
-      }
-    } catch {
-      const parsed = parseVoiceInput(text, lang);
-      setIsAiEnhanced(false);
-      if (parsed.intent !== 'create_order') {
-        handleExecuteCommand(parsed);
-      } else {
-        setConfirmingParseResult(parsed);
-      }
+    const result = parseVoiceInput(text, lang);
+    if (result.intent !== 'create_order') {
+      handleExecuteCommand(result);
+    } else {
+      setConfirmingParseResult(result);
     }
   };
 
@@ -312,8 +295,7 @@ export default function DukaanBolApp() {
               resetTranscript();
             }}
             onTranscriptChange={setTranscriptManual}
-            onConfirmOrderSetup={(res, isAi) => {
-              setIsAiEnhanced(Boolean(isAi));
+            onConfirmOrderSetup={(res) => {
               setConfirmingParseResult(res);
             }}
             onExecuteCommand={handleExecuteCommand}
@@ -363,7 +345,6 @@ export default function DukaanBolApp() {
         <OrderConfirmationModal
           parseResult={confirmingParseResult}
           currentLanguage={currentLanguage}
-          isAiEnhanced={isAiEnhanced}
           onConfirmSave={handleConfirmSaveOrder}
           onCancel={() => setConfirmingParseResult(null)}
           onSpeak={speak}

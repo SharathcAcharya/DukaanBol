@@ -20,7 +20,6 @@ import {
 interface OrderConfirmationModalProps {
   parseResult: VoiceParseResult;
   currentLanguage: AppLanguage;
-  isAiEnhanced?: boolean;
   onConfirmSave: (orderData: {
     customerName: string;
     items: OrderItem[];
@@ -36,7 +35,6 @@ interface OrderConfirmationModalProps {
 export const OrderConfirmationModal: React.FC<OrderConfirmationModalProps> = ({
   parseResult,
   currentLanguage,
-  isAiEnhanced,
   onConfirmSave,
   onCancel,
   onSpeak,
@@ -201,18 +199,7 @@ export const OrderConfirmationModal: React.FC<OrderConfirmationModalProps> = ({
               <ShoppingBag className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-black text-stone-900">Step 3: Confirm Order</h2>
-                {isAiEnhanced ? (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                    <span>✨ Gemini AI</span>
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200">
-                    <span>⚡ Local Engine</span>
-                  </span>
-                )}
-              </div>
+              <h2 className="text-lg font-black text-stone-900">Step 3: Confirm Order</h2>
               <p className="text-xs text-stone-500 font-medium">Verify customer and items before saving</p>
             </div>
           </div>
